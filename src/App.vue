@@ -142,8 +142,10 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { AdvancedNeuralOrb } from './hud/advancedNeuralOrb.js'
 import { AdvancedVoiceProcessor } from './voice/advancedVoiceProcessor.js'
+import { OpenUltronVoice } from './voice/openultronVoice.js'
 import { ComputerUseSafety } from './computer/safetyFramework.js'
 import { AIOrchestrator } from './ai/orchestrator.js'
+import { GestureControl } from './gesture/gestureControl.js'
 
 const isListening = ref(false)
 const speakerMode = ref(false)
@@ -213,9 +215,44 @@ function initVoiceProcessor() {
   })
 }
 
-function initNeuralOrb() {
-  const container = document.getElementById('neural-orb-container')
-  if (container) {
+function initGestureControl() {
+  const gesture = new GestureControl({
+    enableSwipeTyping: true,
+    enableVoiceGestures: true,
+    enableOrbGestures: true,
+    enableNavigationGestures: true
+  })
+  
+  window.gestureControl = gesture
+  
+  // Swipe typing handler
+  gesture.on('onSwipeTyping', (word) => {
+    taskInput.value = word
+  })
+  
+  // Voice gesture activation
+  gesture.on('onVoiceGesture', (action) => {
+    if (action === 'activate') {
+      if (!isListening.value) {
+        startListening()
+      }
+    }
+  })
+  
+  // Orb gesture integration
+  gesture.on('onOrbRotate', (rotation) => {
+    if (neuralOrb) {
+      neuralOrb.orb.rotation.y += rotation.y
+      neuralOrb.orb.rotation.x += rotation.x
+    }
+  })
+  
+  // Navigation edge gestures
+  gesture.on('onSwipeLeft', () => console.log('Edge navigation: left'))
+  gesture.on('onSwipeRight', () => console.log('Edge navigation: right'))
+  gesture.on('onSwipeUp', () => console.log('Edge navigation: up'))
+  gesture.on('onSwipeDown', () => console.log('Edge navigation: down'))
+}
     neuralOrb = new AdvancedNeuralOrb(container, {
       particles: 2000,
       colorCycle: true,
