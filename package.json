@@ -1,0 +1,26 @@
+{
+  "name": "openultron-skydiver-fighter",
+  "version": "1.0.0",
+  "description": "AI assistant similar to OpenUltron with capabilities to compete with OpenAI Skydiver",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vue": "^3.4.21",
+    "axios": "^1.7.2",
+    "three": "^0.165.0",
+    "gsap": "^3.12.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.4",
+    "typescript": "^5.4.5",
+    "vite": "^5.2.10"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

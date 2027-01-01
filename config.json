@@ -1,0 +1,14 @@
+{
+  "wake_word": "Ultron",
+  "speaker_id": "authorized_user",
+  "model_type": "local",
+  "ollama_model": "qwen3.5:2b",
+  "computer_use": {
+    "enabled": true,
+    "allowed_apps": ["calculator", "notepad", "browser"]
+  },
+  "safety": {
+    "require_confirmation": true,
+    "escape_to_stop": true
+  }
+}

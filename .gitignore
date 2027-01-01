@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build artifacts
+dist/
+*.tsbuildinfo
+
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.env
+
+# Ollama models
+*.gguf
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
