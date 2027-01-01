@@ -9,7 +9,7 @@ export class AdvancedVoiceProcessor {
       sampleRate: 16000,
       frameSize: 4096,
       silenceThreshold: 0.01,
-      wakeWord: 'ultron',
+      wakeWord: 'krypto',
       speakerProfiles: new Map(),
       ...options
     }

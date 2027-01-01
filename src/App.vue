@@ -196,7 +196,7 @@ function initSafetyFramework() {
 
 function initVoiceProcessor() {
   voiceProcessor = new AdvancedVoiceProcessor({
-    wakeWord: 'ultron',
+    wakeWord: 'krypto',
     silenceThreshold: 0.01
   })
 

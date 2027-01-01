@@ -1,5 +1,5 @@
 {
-  "wake_word": "Ultron",
+  "wake_word": "krypto",
   "speaker_id": "authorized_user",
   "model_type": "local",
   "ollama_model": "qwen3.5:2b",

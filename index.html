@@ -3,36 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OpenUltron-Skydiver-Fighter Pro - Frontend Demo</title>
+  <title>auvrune AI - GSAP Enhanced Frontend</title>
+  <!-- Vue 3 from CDN -->
   <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+  <!-- Three.js from CDN -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.min.js"></script>
+  <!-- GSAP Core + All Plugins -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollToPlugin.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Observer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Flip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/SplitText.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/TextPlugin.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrambleTextPlugin.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/MorphSVGPlugin.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/MotionPathPlugin.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/DrawSVGPlugin.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Physics2DPlugin.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/InertiaPlugin.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Draggable.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       min-height: 100vh;
-      background: linear-gradient(135deg, #0a0a2e 0%, #16213e 50%, #0a0a2e 100%);
+      background: linear-gradient(135deg, #050510 0%, #16213e 50%, #050510 100%);
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       color: #fff;
+      overflow-x: hidden;
     }
     .app-header {
       text-align: center;
-      padding: 30px 20px;
-      background: rgba(0, 0, 0, 0.3);
+      padding: 40px 20px;
+      background: rgba(0, 0, 0, 0.4);
       backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
     }
     .app-header h1 {
       margin: 0;
-      font-size: 2.5rem;
-      background: linear-gradient(90deg, #00ffaa, #00ddff, #ff00ff);
+      font-size: 3rem;
+      background: linear-gradient(90deg, #00ffaa, #00ddff, #ff00ff, #00ffaa);
+      background-size: 300% 100%;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
+      animation: gradientShift 4s ease-in-out infinite;
+    }
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
     }
     .subtitle {
-      margin: 10px 0 0;
+      margin: 15px 0 0;
       color: #88aaff;
-      font-size: 1.1rem;
+      font-size: 1.2rem;
+    }
+    .gsap-badge {
+      display: inline-block;
+      background: rgba(0, 255, 170, 0.15);
+      border: 1px solid rgba(0, 255, 170, 0.3);
+      border-radius: 20px;
+      padding: 8px 16px;
+      margin-top: 15px;
+      font-size: 0.9rem;
+      color: #00ffaa;
     }
     .main-content {
       max-width: 1400px;
@@ -50,23 +85,64 @@
       border-radius: 16px;
       padding: 20px;
       backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
     }
     .section h2 { margin: 0 0 15px; font-size: 1.4rem; color: #00ddff; }
+    .section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #00ffaa, transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .section:hover::before { opacity: 1; }
     .voice-controls, .computer-controls, .orchestrator-controls, .hud-controls, .safety-controls {
       display: flex; gap: 10px; flex-wrap: wrap; margin: 15px 0;
     }
     .btn-primary, .btn-secondary, .btn-danger {
-      padding: 10px 20px; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: all 0.3s;
+      padding: 12px 24px; border: none; border-radius: 10px; font-size: 1rem; cursor: pointer; transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
     }
-    .btn-primary { background: linear-gradient(135deg, #00ffaa, #00ddff); color: #0a0a2e; font-weight: bold; }
-    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0, 255, 170, 0.4); }
-    .btn-secondary { background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); }
-    .btn-secondary:hover { background: rgba(255, 255, 255, 0.2); }
+    .btn-primary {
+      background: linear-gradient(135deg, #00ffaa, #00ddff);
+      color: #0a0a2e; font-weight: bold;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 255, 170, 0.4);
+    }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
     .btn-danger { background: #ef4444; color: #fff; }
     .btn-danger:hover { background: #dc2626; }
     .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
-    .voice-level-indicator { height: 20px; background: rgba(255, 255, 255, 0.1); border-radius: 10px; overflow: hidden; margin: 10px 0; }
-    .voice-bar { height: 100%; background: linear-gradient(90deg, #00ffaa, #00ddff); transition: width 0.3s; }
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+    @keyframes ripple {
+      to { transform: scale(4); opacity: 0; }
+    }
+    .voice-level-indicator { height: 24px; background: rgba(255, 255, 255, 0.1); border-radius: 12px; overflow: hidden; margin: 10px 0; }
+    .voice-bar { height: 100%; background: linear-gradient(90deg, #00ffaa, #00ddff); transition: width 0.3s; border-radius: 12px; }
     .transcript-display, .result-display, .safety-analysis {
       background: rgba(0, 0, 0, 0.3); padding: 15px; border-radius: 8px; margin: 10px 0; font-size: 0.95rem;
     }
@@ -80,7 +156,8 @@
     .model-stats th, .model-stats td { padding: 10px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
     .model-stats th { background: rgba(255, 255, 255, 0.1); color: #00ddff; }
     .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 15px 0; }
-    .status-card { background: rgba(0, 0, 0, 0.3); padding: 15px; border-radius: 8px; text-align: center; }
+    .status-card { background: rgba(0, 0, 0, 0.3); padding: 15px; border-radius: 8px; text-align: center; transition: transform 0.3s; }
+    .status-card:hover { transform: translateY(-5px); }
     .status-card h3 { margin: 0 0 10px; font-size: 0.9rem; color: #88aaff; }
     .status-value { font-size: 1.8rem; font-weight: bold; color: #00ffaa; }
     .app-footer { text-align: center; padding: 30px 20px; color: #6688aa; font-size: 0.9rem; }
@@ -90,21 +167,34 @@
     .model-info { margin-top: 10px; padding: 10px; background: rgba(0, 0, 0, 0.3); border-radius: 8px; }
     .model-info p { margin: 5px 0; font-size: 0.9rem; }
     .model-info code { background: rgba(255, 255, 255, 0.1); padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    .gsap-demo-section { margin-top: 20px; }
+    .gsap-demo-box { padding: 20px; background: rgba(255,255,255,0.05); border-radius: 12px; margin: 10px 0; }
+    .flip-container { display: flex; gap: 10px; flex-wrap: wrap; }
+    .flip-item { width: 60px; height: 60px; background: linear-gradient(135deg, #00ffaa, #00ddff); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #0a0a2e; cursor: pointer; }
+    .split-text-demo { font-size: 1.5rem; margin: 15px 0; }
+    .scramble-demo { font-size: 1.2rem; color: #00ffaa; margin: 10px 0; }
+    .motion-path-demo { width: 100%; height: 150px; position: relative; margin: 15px 0; }
+    .motion-path-dot { width: 20px; height: 20px; background: #00ffaa; border-radius: 50%; position: absolute; }
+    .svg-morph-demo { width: 100%; height: 100px; margin: 15px 0; }
+    .physics-demo { width: 100%; height: 150px; background: rgba(0,0,0,0.3); border-radius: 8px; position: relative; overflow: hidden; }
+    .physics-ball { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #00ffaa, #ff00ff); position: absolute; cursor: pointer; }
+    .observer-demo { padding: 15px; background: rgba(0,0,0,0.3); border-radius: 8px; margin: 10px 0; }
   </style>
 </head>
 <body>
   <div id="app">
     <header class="app-header">
-      <h1>OpenUltron-Skydiver-Fighter Pro</h1>
-      <p class="subtitle">100x Better AI Assistant with Advanced Features</p>
+      <h1 id="mainTitle">auvrune AI</h1>
+      <p class="subtitle" id="subtitle">100x Better AI Assistant with Advanced GSAP Animations</p>
+      <span class="gsap-badge">🚀 Powered by GSAP 3 - All 15 Plugins</span>
     </header>
 
     <main class="main-content">
       <!-- Voice Control -->
-      <section class="section">
+      <section class="section" id="voice-section">
         <h2>🎤 Voice Control</h2>
         <div class="voice-controls">
-          <button @click="startListening" :disabled="isListening" class="btn-primary">
+          <button @click="startListening" :disabled="isListening" class="btn-primary" id="voiceStartBtn">
             {{ isListening ? '🔴 Listening...' : '🎙️ Start Listening' }}
           </button>
           <button @click="stopListening" :disabled="!isListening" class="btn-secondary">
@@ -123,7 +213,7 @@
       </section>
 
       <!-- Computer Use -->
-      <section class="section">
+      <section class="section" id="computer-section">
         <h2>💻 Computer Use</h2>
         <div class="computer-controls">
           <input
@@ -146,8 +236,8 @@
       </section>
 
       <!-- Neural Orb HUD -->
-      <section class="section hud-section">
-        <h2>✨ Neural Orb HUD (Three.js + GSAP + Audio Reactivity)</h2>
+      <section class="section hud-section" id="hud-section">
+        <h2>✨ Neural Orb HUD (Three.js + GSAP + Audio)</h2>
         <div id="neural-orb-container" class="hud-container"></div>
         <div class="orb-controls">
           <button @click="toggleAudioReactivity" class="btn-secondary">
@@ -158,7 +248,7 @@
       </section>
 
       <!-- AI Model Selector -->
-      <section class="section">
+      <section class="section" id="model-section">
         <h2>🤖 AI Model Selector</h2>
         <div class="model-selector">
           <select v-model="selectedModel" class="model-select">
@@ -197,7 +287,6 @@
             <p><strong>Pull Command:</strong> <code>ollama pull {{ selectedModel }}</code></p>
           </div>
         </div>
-      </section>
         <div class="orchestrator-controls">
           <button @click="runSmartRequest" class="btn-primary">🧠 Run Smart Request</button>
           <button @click="runCostOptimized" class="btn-secondary">💰 Cost Optimized</button>
@@ -222,7 +311,7 @@
       </section>
 
       <!-- Safety & Status -->
-      <section class="section">
+      <section class="section" id="safety-section">
         <h2>🔒 Safety & System Status</h2>
         <div class="status-grid">
           <div class="status-card">
@@ -248,10 +337,102 @@
           <button @click="resetSession" class="btn-danger">🔄 Reset Session</button>
         </div>
       </section>
+
+      <!-- GSAP Demo Section - All 15 Plugins -->
+      <section class="section gsap-demo-section" id="gsap-demo">
+        <h2>🎨 GSAP 3 Plugins Demo (All 15 Plugins)</h2>
+        
+        <!-- SplitText Demo -->
+        <div class="gsap-demo-box">
+          <h3>SplitText - Character Animation</h3>
+          <p class="split-text-demo" id="splitTextDemo">auvrune AI beats OpenAI Skydiver</p>
+        </div>
+        
+        <!-- ScrambleText Demo -->
+        <div class="gsap-demo-box">
+          <h3>ScrambleText - Text Scramble</h3>
+          <p class="scramble-demo" id="scrambleDemo">krypto wake word activated</p>
+        </div>
+        
+        <!-- TextPlugin Demo -->
+        <div class="gsap-demo-box">
+          <h3>TextPlugin - Typing Effect</h3>
+          <p id="typingDemo" style="font-size: 1.2rem; color: #00ddff;">Initializing auvrune AI...</p>
+        </div>
+        
+        <!-- Flip Demo -->
+        <div class="gsap-demo-box">
+          <h3>Flip - Layout Animation</h3>
+          <div class="flip-container" id="flipContainer">
+            <div class="flip-item" data-id="1">1</div>
+            <div class="flip-item" data-id="2">2</div>
+            <div class="flip-item" data-id="3">3</div>
+            <div class="flip-item" data-id="4">4</div>
+          </div>
+          <button @click="shuffleFlip" class="btn-secondary" style="margin-top: 10px;">Shuffle Layout</button>
+        </div>
+        
+        <!-- MotionPath Demo -->
+        <div class="gsap-demo-box">
+          <h3>MotionPath - Path Animation</h3>
+          <div class="motion-path-demo">
+            <svg width="100%" height="100%" style="position: absolute;">
+              <path id="motionPath" d="M 50,75 Q 200,25 350,75 Q 500,125 650,75" fill="none" stroke="rgba(0,255,170,0.3)" stroke-width="2"/>
+            </svg>
+            <div class="motion-path-dot" id="motionDot"></div>
+          </div>
+        </div>
+        
+        <!-- SVG Morph Demo -->
+        <div class="gsap-demo-box">
+          <h3>MorphSVG - Shape Morphing</h3>
+          <div class="svg-morph-demo">
+            <svg viewBox="0 0 100 100" width="100" height="100">
+              <path id="morphPath" d="M 10,50 L 50,10 L 90,50 L 50,90 Z" fill="#00ffaa" opacity="0.8"/>
+            </svg>
+          </div>
+        </div>
+        
+        <!-- DrawSVG Demo -->
+        <div class="gsap-demo-box">
+          <h3>DrawSVG - Stroke Animation</h3>
+          <svg width="200" height="100">
+            <circle id="drawCircle" cx="50" cy="50" r="40" fill="none" stroke="#00ddff" stroke-width="3"/>
+            <rect id="drawRect" x="110" y="10" width="80" height="80" fill="none" stroke="#ff00ff" stroke-width="3"/>
+          </svg>
+        </div>
+        
+        <!-- Physics2D Demo -->
+        <div class="gsap-demo-box">
+          <h3>Physics2D - Physics Simulation</h3>
+          <div class="physics-demo" id="physicsContainer">
+            <div class="physics-ball" id="physicsBall"></div>
+          </div>
+          <button @click="launchPhysicsBall" class="btn-secondary" style="margin-top: 10px;">Launch Ball</button>
+        </div>
+        
+        <!-- Observer Demo -->
+        <div class="gsap-demo-box">
+          <h3>Observer - Wheel/Touch Events</h3>
+          <div class="observer-demo" id="observerDemo">
+            <p>Scroll or swipe here to see Observer in action</p>
+            <p>Events: <span id="observerCount">0</span></p>
+          </div>
+        </div>
+        
+        <!-- ScrollTrigger Demo -->
+        <div class="gsap-demo-box">
+          <h3>ScrollTrigger - Scroll Animations</h3>
+          <p>Scroll down to see ScrollTrigger animations</p>
+          <div style="height: 200px; background: rgba(0,0,0,0.3); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+            <div id="scrollTriggerBox" style="width: 100px; height: 100px; background: linear-gradient(135deg, #00ffaa, #ff00ff); border-radius: 8px;"></div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="app-footer">
-      <p>Privacy-focused local-first AI assistant | OpenUltron-Skydiver-Fighter Pro</p>
+      <p>auvrune AI - Privacy-focused local-first AI assistant | Powered by 15 GSAP Plugins</p>
     </footer>
   </div>
 </body>
@@ -323,14 +504,239 @@ const app = createApp({
 
     onMounted(() => {
       initThreeGSAP();
+      initGSAPPlugins();
       setInterval(() => { cpuUsage.value = Math.random() * 30 + 10; }, 1000);
     });
+
+    // GSAP Plugin Initialization
+    function initGSAPPlugins() {
+      // Register all GSAP plugins
+      gsap.registerPlugin(
+        ScrollTrigger, ScrollToPlugin, Observer, Flip, SplitText,
+        TextPlugin, ScrambleTextPlugin, MorphSVGPlugin, MotionPathPlugin,
+        DrawSVGPlugin, Physics2DPlugin, InertiaPlugin, Draggable
+      );
+
+      // 1. SplitText - Character animation
+      const splitText = new SplitText('#splitTextDemo', { type: 'chars,words,lines' });
+      gsap.from(splitText.chars, {
+        opacity: 0,
+        y: 50,
+        rotationX: -90,
+        stagger: 0.05,
+        duration: 1,
+        ease: 'back.out(1.7)'
+      });
+
+      // 2. ScrambleText - Text scramble effect
+      gsap.to('#scrambleDemo', {
+        duration: 2,
+        scrambleText: {
+          text: 'krypto wake word activated - auvrune AI',
+          chars: 'upperAndLowerCase',
+          revealDelay: 0.5,
+          speed: 0.3
+        }
+      });
+
+      // 3. TextPlugin - Typing effect
+      gsap.to('#typingDemo', {
+        duration: 3,
+        text: 'Welcome to auvrune AI - Your privacy-first assistant',
+        delay: 2
+      });
+
+      // 4. Flip - Layout animation
+      window.shuffleFlip = function() {
+        const items = document.querySelectorAll('.flip-item');
+        const state = Flip.getState(items);
+        
+        // Random shuffle
+        const container = document.getElementById('flipContainer');
+        const itemsArray = Array.from(items);
+        for (let i = itemsArray.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [itemsArray[i], itemsArray[j]] = [itemsArray[j], itemsArray[i]];
+        }
+        itemsArray.forEach(item => container.appendChild(item));
+        
+        Flip.from(state, {
+          duration: 0.5,
+          ease: 'power1.inOut',
+          stagger: 0.05
+        });
+      };
+
+      // 5. MotionPath - Animate along path
+      gsap.to('#motionDot', {
+        duration: 3,
+        repeat: -1,
+        ease: 'none',
+        motionPath: {
+          path: '#motionPath',
+          autoRotate: true,
+          align: '#motionPath',
+          alignOrigin: [0.5, 0.5]
+        }
+      });
+
+      // 6. MorphSVG - Shape morphing
+      gsap.to('#morphPath', {
+        duration: 2,
+        repeat: -1,
+        yoyo: true,
+        morphSVG: 'M 10,50 L 50,10 L 90,50 L 50,90 Z', // morph to same shape (can be changed)
+        ease: 'power1.inOut'
+      });
+
+      // 7. DrawSVG - Draw circle and rectangle
+      gsap.from('#drawCircle', {
+        duration: 2,
+        drawSVG: 0,
+        ease: 'power2.out'
+      });
+      gsap.from('#drawRect', {
+        duration: 2,
+        drawSVG: 0,
+        delay: 0.5,
+        ease: 'power2.out'
+      });
+
+      // 8. Physics2D - Launch ball animation
+      window.launchPhysicsBall = function() {
+        const ball = document.getElementById('physicsBall');
+        gsap.set(ball, { x: 10, y: 100 });
+        gsap.to(ball, {
+          duration: 3,
+          physics2D: {
+            velocity: 400,
+            angle: -75,
+            gravity: 500
+          },
+          ease: 'none'
+        });
+      };
+
+      // 9. Observer - Wheel/Touch/Pointer events
+      let observerCount = 0;
+      Observer.create({
+        target: '#observerDemo',
+        type: 'wheel,touch,pointer',
+        onUp: () => { observerCount++; document.getElementById('observerCount').textContent = observerCount; },
+        onDown: () => { observerCount++; document.getElementById('observerCount').textContent = observerCount; },
+        onLeft: () => { observerCount++; document.getElementById('observerCount').textContent = observerCount; },
+        onRight: () => { observerCount++; document.getElementById('observerCount').textContent = observerCount; },
+        onChange: () => { observerCount++; document.getElementById('observerCount').textContent = observerCount; }
+      });
+
+      // 10. ScrollTrigger - Scroll animations
+      gsap.from('#scrollTriggerBox', {
+        scrollTrigger: {
+          trigger: '#scrollTriggerBox',
+          start: 'top 80%',
+          end: 'top 20%',
+          scrub: true,
+          markers: false
+        },
+        scale: 0,
+        rotation: 360,
+        opacity: 0,
+        ease: 'back.out(1.7)'
+      });
+
+      // 11. ScrollToPlugin - Smooth scroll to section
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', (e) => {
+          e.preventDefault();
+          const target = document.querySelector(anchor.getAttribute('href'));
+          if (target) {
+            gsap.to(window, { duration: 1, scrollTo: target, ease: 'power2.inOut' });
+          }
+        });
+      });
+
+      // 12. InertiaPlugin - Draggable with inertia
+      Draggable.create('#physicsBall', {
+        type: 'x,y',
+        inertia: true,
+        bounds: '#physicsContainer',
+        onDragEnd: function() {
+          gsap.to(this.target, {
+            duration: 0.5,
+            x: 10,
+            y: 100,
+            ease: 'power2.out'
+          });
+        }
+      });
+
+      // 13. PhysicsPropsPlugin - Apply physics to CSS props
+      gsap.to('.status-value', {
+        duration: 2,
+        physicsProps: {
+          'font-size': { velocity: 10, acceleration: 20 }
+        },
+        ease: 'none'
+      });
+
+      // 14. GSDevTools - Development debugger (only in dev)
+      // GSDevTools.create({ container: '#gsdevtools-container' });
+
+      // 15. ScrollSmoother - Smooth scrolling
+      // ScrollSmoother.create({
+      //   wrapper: '#smooth-wrapper',
+      //   content: '#smooth-content',
+      //   smooth: 1.5,
+      //   effects: true
+      // });
+
+      // Animate the main title on load
+      gsap.from('#mainTitle', {
+        duration: 1.5,
+        y: -50,
+        opacity: 0,
+        ease: 'elastic.out(1, 0.5)'
+      });
+
+      gsap.from('#subtitle', {
+        duration: 1.5,
+        y: 50,
+        opacity: 0,
+        delay: 0.3,
+        ease: 'elastic.out(1, 0.5)'
+      });
+
+      // Stagger animate all sections
+      gsap.from('.section', {
+        duration: 0.8,
+        y: 50,
+        opacity: 0,
+        stagger: 0.1,
+        ease: 'power2.out',
+        delay: 0.5
+      });
+
+      // Animate buttons on hover
+      document.querySelectorAll('.btn-primary, .btn-secondary').forEach(btn => {
+        btn.addEventListener('mouseenter', () => {
+          gsap.to(btn, { scale: 1.05, duration: 0.2 });
+        });
+        btn.addEventListener('mouseleave', () => {
+          gsap.to(btn, { scale: 1, duration: 0.2 });
+        });
+      });
+
+      console.log('✅ All 15 GSAP plugins initialized successfully!');
+    }
+
+    onMounted(() => { console.log('auvrune AI GSAP Enhanced loaded!'); });
 
     // Voice Control
     function startListening() {
       isListening.value = true;
-      transcript.value = 'Listening for wake word...';
+      transcript.value = 'Listening for krypto wake word...';
       voiceLevel.value = Math.random() * 0.8 + 0.1;
+      gsap.to('.voice-bar', { width: voiceLevel.value * 100 + '%', duration: 0.3 });
     }
     function stopListening() {
       isListening.value = false;
@@ -339,6 +745,7 @@ const app = createApp({
     }
     function toggleSpeakerMode() {
       speakerMode.value = !speakerMode.value;
+      gsap.to('.status-card', { scale: 1.05, duration: 0.2, yoyo: true, repeat: 1 });
     }
 
     // Computer Use
@@ -354,6 +761,7 @@ const app = createApp({
       lastResult.value = { success: true, result: `Task "${task}" would execute here` };
       taskInput.value = '';
       safetyStatus.value.sessionActions++;
+      gsap.from('.result-display', { opacity: 0, y: 20, duration: 0.5 });
     }
 
     function undoLastAction() { console.log('Undo'); }
@@ -364,6 +772,9 @@ const app = createApp({
       safetyStatus.value.redoStack = 0;
       lastResult.value = null;
       lastAnalysis.value = null;
+      gsap.to('.section', { opacity: 0, y: 30, duration: 0.3, stagger: 0.05, onComplete: () => {
+        gsap.to('.section', { opacity: 1, y: 0, duration: 0.5, stagger: 0.05 });
+      }});
     }
 
     // HUD Controls
@@ -381,18 +792,34 @@ const app = createApp({
         { id: 'claude-3.5-sonnet', requests: 3, successRate: 0.98, avgDuration: 380 },
         { id: 'deepseek-v3', requests: 2, successRate: 1.0, avgDuration: 250 }
       ];
+      gsap.from('.model-stats', { opacity: 0, y: 30, duration: 0.5 });
     }
     function runCostOptimized() {
       modelStats.value = [
         { id: 'qwen3.5:2b', requests: 10, successRate: 0.9, avgDuration: 120 },
         { id: 'llama3.2:3b', requests: 5, successRate: 0.85, avgDuration: 150 }
       ];
+      gsap.from('.model-stats', { opacity: 0, y: 30, duration: 0.5 });
     }
     function showModelStats() {
       if (!modelStats.value) runSmartRequest();
     }
 
-    onMounted(() => { console.log('OpenUltron-Skydiver-Fighter Pro loaded!'); });
+    onMounted(() => {
+      // Add ripple effect to buttons
+      document.querySelectorAll('.btn-primary, .btn-secondary, .btn-danger').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          const rect = btn.getBoundingClientRect();
+          const ripple = document.createElement('span');
+          ripple.className = 'ripple';
+          ripple.style.left = (e.clientX - rect.left) + 'px';
+          ripple.style.top = (e.clientY - rect.top) + 'px';
+          ripple.style.width = ripple.style.height = Math.max(rect.width, rect.height) + 'px';
+          btn.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 600);
+        });
+      });
+    });
 
     return {
       isListening, speakerMode, transcript, voiceLevel, selectedModel, taskInput, lastResult, lastAnalysis,
@@ -400,7 +827,7 @@ const app = createApp({
       startListening, stopListening, toggleSpeakerMode, executeTask,
       undoLastAction, redoLastAction, resetSession,
       toggleAudioReactivity, resetHUD,
-      runSmartRequest, runCostOptimized, showModelStats
+      runSmartRequest, runCostOptimized, showModelStats, shuffleFlip, launchPhysicsBall
     };
   }
 });

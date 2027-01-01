@@ -34,7 +34,7 @@ class OpenUltronAssistant:
     def load_config(self, config_path: str) -> dict:
         """Load configuration from JSON file"""
         default_config = {
-            "wake_word": "Ultron",
+            "wake_word": "krypto",
             "speaker_id": "authorized_user",
             "model_type": "local",
             "ollama_model": "qwen3.5:2b",
