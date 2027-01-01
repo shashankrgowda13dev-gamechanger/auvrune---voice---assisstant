@@ -86,6 +86,10 @@
     .app-footer { text-align: center; padding: 30px 20px; color: #6688aa; font-size: 0.9rem; }
     .analytics-container { min-height: 200px; }
     .orb-controls { display: flex; gap: 10px; margin-top: 10px; }
+    .model-select { width: 100%; padding: 12px 15px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; background: rgba(0, 0, 0, 0.3); color: #fff; font-size: 1rem; }
+    .model-info { margin-top: 10px; padding: 10px; background: rgba(0, 0, 0, 0.3); border-radius: 8px; }
+    .model-info p { margin: 5px 0; font-size: 0.9rem; }
+    .model-info code { background: rgba(255, 255, 255, 0.1); padding: 2px 6px; border-radius: 4px; font-family: monospace; }
   </style>
 </head>
 <body>
@@ -153,9 +157,47 @@
         </div>
       </section>
 
-      <!-- AI Orchestrator -->
+      <!-- AI Model Selector -->
       <section class="section">
-        <h2>🤖 Multi-Model AI Orchestrator</h2>
+        <h2>🤖 AI Model Selector</h2>
+        <div class="model-selector">
+          <select v-model="selectedModel" class="model-select">
+            <optgroup label="Local Models (Free, Offline)">
+              <option value="qwen3.5:2b">Qwen 3.5 2B (1.3GB, 2GB VRAM) ⭐ Default</option>
+              <option value="phi3:mini">Phi-3 Mini 3.8B (2.2GB, 3GB VRAM)</option>
+              <option value="gemma2:2b">Gemma 2 2B (1.6GB, 2GB VRAM)</option>
+              <option value="tinyllama:1.1b">TinyLlama 1.1B (637MB, 1GB VRAM)</option>
+              <option value="qwen2.5:1.5b">Qwen 2.5 1.5B (1GB, 1.5GB VRAM)</option>
+              <option value="llama3.2:1b">Llama 3.2 1B (1.3GB, 2GB VRAM)</option>
+              <option value="smollm2:1.7b">SmolLM 2 1.7B (1.1GB, 1.5GB VRAM)</option>
+              <option value="deepseek-r1:1.5b">DeepSeek R1 1.5B (1.1GB, 2GB VRAM)</option>
+              <option value="llama3.2:3b">Llama 3.2 3B (2GB, 3GB VRAM)</option>
+              <option value="qwen2.5:3b">Qwen 2.5 3B (1.9GB, 3GB VRAM)</option>
+              <option value="gemma2:9b">Gemma 2 9B (5.4GB, 8GB VRAM)</option>
+              <option value="qwen2.5:7b">Qwen 2.5 7B (4.7GB, 8GB VRAM)</option>
+              <option value="llama3.1:8b">Llama 3.1 8B (4.7GB, 8GB VRAM)</option>
+              <option value="mistral:7b">Mistral 7B (4.1GB, 8GB VRAM)</option>
+              <option value="deepseek-r1:7b">DeepSeek R1 7B (4.7GB, 8GB VRAM)</option>
+              <option value="qwen2.5:14b">Qwen 2.5 14B (9GB, 16GB VRAM)</option>
+              <option value="llama3.3:70b">Llama 3.3 70B (43GB, 64GB VRAM)</option>
+              <option value="deepseek-r1:14b">DeepSeek R1 14B (9GB, 16GB VRAM)</option>
+              <option value="gemma2:27b">Gemma 2 27B (17GB, 32GB VRAM)</option>
+              <option value="qwen2.5:32b">Qwen 2.5 32B (20GB, 32GB VRAM)</option>
+              <option value="phi4:14b">Phi-4 14B (9.1GB, 16GB VRAM)</option>
+            </optgroup>
+            <optgroup label="Cloud Models (API Key Required)">
+              <option value="gpt-4o">GPT-4o (OpenAI, $0.005/1K)</option>
+              <option value="claude-3.5-sonnet">Claude 3.5 Sonnet (Anthropic, $0.003/1K)</option>
+              <option value="gemini-1.5-pro">Gemini 1.5 Pro (Google, $0.0025/1K)</option>
+              <option value="deepseek-v3">DeepSeek V3 (DeepSeek, $0.0003/1K)</option>
+            </optgroup>
+          </select>
+          <div class="model-info">
+            <p><strong>Current Model:</strong> {{ selectedModel }}</p>
+            <p><strong>Pull Command:</strong> <code>ollama pull {{ selectedModel }}</code></p>
+          </div>
+        </div>
+      </section>
         <div class="orchestrator-controls">
           <button @click="runSmartRequest" class="btn-primary">🧠 Run Smart Request</button>
           <button @click="runCostOptimized" class="btn-secondary">💰 Cost Optimized</button>
@@ -224,6 +266,7 @@ const app = createApp({
     const speakerMode = ref(false);
     const transcript = ref('');
     const voiceLevel = ref(0);
+    const selectedModel = ref('qwen3.5:2b');
     const taskInput = ref('');
     const lastResult = ref(null);
     const lastAnalysis = ref(null);
@@ -352,7 +395,7 @@ const app = createApp({
     onMounted(() => { console.log('OpenUltron-Skydiver-Fighter Pro loaded!'); });
 
     return {
-      isListening, speakerMode, transcript, voiceLevel, taskInput, lastResult, lastAnalysis,
+      isListening, speakerMode, transcript, voiceLevel, selectedModel, taskInput, lastResult, lastAnalysis,
       audioReactive, modelStats, safetyStatus, cpuUsage,
       startListening, stopListening, toggleSpeakerMode, executeTask,
       undoLastAction, redoLastAction, resetSession,
