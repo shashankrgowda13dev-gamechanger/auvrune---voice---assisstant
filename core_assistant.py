@@ -5,6 +5,7 @@ import argparse
 import sys
 import json
 import time
+import subprocess
 from pathlib import Path
 
 # Try to import Ollama for local models
@@ -149,13 +150,75 @@ class OpenUltronAssistant:
         # Implementation would use OpenAI, Anthropic, etc.
         print("AI: (cloud response would go here)")
     
-    def _fallback_response(self, question: str):
-        """Provide fallback responses when AI is unavailable"""
-        responses = {
-            "hello": "Hello! I'm Ultron, your AI assistant. How can I help you today?",
-            "time": f"The current time is {time.strftime('%H:%M:%S')}",
-            "date": f"Today is {time.strftime('%B %d, %Y')}",
-        }
+    def list_available_models(self):
+        """List all available local and cloud models"""
+        print("\n" + "=" * 60)
+        print("  Available Local Models (Ollama)")
+        print("=" * 60)
+        local_models = [
+            ("qwen3.5:2b", "1.3GB", "2GB VRAM", "Fast, good quality"),
+            ("phi3:mini", "2.2GB", "3GB VRAM", "Very fast, decent"),
+            ("gemma2:2b", "1.6GB", "2GB VRAM", "Google model, good"),
+            ("tinyllama:1.1b", "637MB", "1GB VRAM", "Ultra-fast, basic"),
+            ("qwen2.5:1.5b", "1GB", "1.5GB VRAM", "Lightweight, good"),
+            ("llama3.2:1b", "1.3GB", "2GB VRAM", "Meta's small model"),
+            ("smollm2:1.7b", "1.1GB", "1.5GB VRAM", "SmolLM 2"),
+            ("deepseek-r1:1.5b", "1.1GB", "2GB VRAM", "Reasoning model"),
+            ("llama3.2:3b", "2GB", "3GB VRAM", "Balanced"),
+            ("qwen2.5:3b", "1.9GB", "3GB VRAM", "Balanced"),
+            ("gemma2:9b", "5.4GB", "8GB VRAM", "High quality"),
+            ("qwen2.5:7b", "4.7GB", "8GB VRAM", "Strong quality"),
+            ("llama3.1:8b", "4.7GB", "8GB VRAM", "Meta's 8B"),
+            ("mistral:7b", "4.1GB", "8GB VRAM", "Mistral AI"),
+            ("deepseek-r1:7b", "4.7GB", "8GB VRAM", "Reasoning 7B"),
+            ("qwen2.5:14b", "9GB", "16GB VRAM", "Very high quality"),
+            ("llama3.3:70b", "43GB", "64GB VRAM", "Top tier, needs GPU"),
+            ("deepseek-r1:14b", "9GB", "16GB VRAM", "Reasoning 14B"),
+            ("gemma2:27b", "17GB", "32GB VRAM", "Google's large"),
+            ("qwen2.5:32b", "20GB", "32GB VRAM", "Excellent quality"),
+            ("phi4:14b", "9.1GB", "16GB VRAM", "Microsoft Phi-4"),
+        ]
+        
+        print(f"{'Model':<20} {'Size':<10} {'VRAM':<12} {'Description'}")
+        print("-" * 60)
+        for name, size, vram, desc in local_models:
+            marker = " ⭐" if name == self.config.get("ollama_model", "qwen3.5:2b") else ""
+            print(f"{name:<20} {size:<10} {vram:<12} {desc}{marker}")
+        
+        print("\n" + "=" * 60)
+        print("  Available Cloud Models (API Key Required)")
+        print("=" * 60)
+        cloud_models = [
+            ("gpt-4o", "OpenAI", "$0.005/1K", "Best overall"),
+            ("claude-3.5-sonnet", "Anthropic", "$0.003/1K", "Excellent reasoning"),
+            ("gemini-1.5-pro", "Google", "$0.0025/1K", "Long context"),
+            ("deepseek-v3", "DeepSeek", "$0.0003/1K", "Cheapest, fast"),
+        ]
+        
+        print(f"{'Model':<20} {'Provider':<12} {'Cost':<12} {'Description'}")
+        print("-" * 60)
+        for name, provider, cost, desc in cloud_models:
+            print(f"{name:<20} {provider:<12} {cost:<12} {desc}")
+        
+        print("\n" + "=" * 60)
+        print("  To pull a local model: ollama pull <model_name>")
+        print("  To switch model: change 'ollama_model' in config.json")
+        print("=" * 60 + "\n")
+    
+    def pull_model(self, model_name):
+        """Pull a model using Ollama"""
+        if not LOCAL_MODELS_AVAILABLE:
+            print("Ollama not available. Please install Ollama first.")
+            return False
+        
+        try:
+            print(f"Pulling model: {model_name}...")
+            subprocess.run(["ollama", "pull", model_name], check=True)
+            print(f"Successfully pulled {model_name}")
+            return True
+        except Exception as e:
+            print(f"Failed to pull {model_name}: {e}")
+            return False
         
         question_lower = question.lower()
         for key, response in responses.items():
@@ -226,6 +289,8 @@ def main():
     parser.add_argument("--model", choices=["local", "cloud"], help="AI model type")
     parser.add_argument("--ollama-model", help="Ollama model name")
     parser.add_argument("--wake-word", help="Custom wake word")
+    parser.add_argument("--list-models", action="store_true", help="List all available models and exit")
+    parser.add_argument("--pull-model", help="Pull a specific model using Ollama")
     
     args = parser.parse_args()
     
@@ -239,6 +304,15 @@ def main():
         assistant.config["ollama_model"] = args.ollama_model
     if args.wake_word:
         assistant.config["wake_word"] = args.wake_word
+    
+    # Handle special commands
+    if args.list_models:
+        assistant.list_available_models()
+        sys.exit(0)
+    
+    if args.pull_model:
+        assistant.pull_model(args.pull_model)
+        sys.exit(0)
     
     # Run the assistant
     try:

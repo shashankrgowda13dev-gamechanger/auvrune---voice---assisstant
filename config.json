@@ -3,6 +3,35 @@
   "speaker_id": "authorized_user",
   "model_type": "local",
   "ollama_model": "qwen3.5:2b",
+  "available_local_models": [
+    "qwen3.5:2b",
+    "phi3:mini",
+    "gemma2:2b",
+    "tinyllama:1.1b",
+    "qwen2.5:1.5b",
+    "llama3.2:1b",
+    "smollm2:1.7b",
+    "deepseek-r1:1.5b",
+    "llama3.2:3b",
+    "qwen2.5:3b",
+    "gemma2:9b",
+    "qwen2.5:7b",
+    "llama3.1:8b",
+    "mistral:7b",
+    "deepseek-r1:7b",
+    "qwen2.5:14b",
+    "llama3.3:70b",
+    "deepseek-r1:14b",
+    "gemma2:27b",
+    "qwen2.5:32b",
+    "phi4:14b"
+  ],
+  "available_cloud_models": [
+    "gpt-4o",
+    "claude-3.5-sonnet",
+    "gemini-1.5-pro",
+    "deepseek-v3"
+  ],
   "computer_use": {
     "enabled": true,
     "allowed_apps": ["calculator", "notepad", "browser"]

@@ -7,9 +7,33 @@ export class AIOrchestrator {
   constructor(models = {}) {
     this.models = {
       local: {
-        'qwen3.5:2b': { name: 'Qwen 3.5 2B', type: 'local', cost: 0, speed: 9, quality: 7 },
-        'llama3.2:3b': { name: 'Llama 3.2 3B', type: 'local', cost: 0, speed: 8, quality: 7.5 },
-        'phi3:mini': { name: 'Phi-3 Mini', type: 'local', cost: 0, speed: 9.5, quality: 6.5 }
+        // === ULTRALIGHT MODELS (< 2B) - Fastest, lowest memory ===
+        'qwen3.5:2b': { name: 'Qwen 3.5 2B', type: 'local', cost: 0, speed: 9, quality: 7, size: '1.3GB', vram: '2GB' },
+        'phi3:mini': { name: 'Phi-3 Mini 3.8B', type: 'local', cost: 0, speed: 9.5, quality: 6.5, size: '2.2GB', vram: '3GB' },
+        'gemma2:2b': { name: 'Gemma 2 2B', type: 'local', cost: 0, speed: 9, quality: 7, size: '1.6GB', vram: '2GB' },
+        'tinyllama:1.1b': { name: 'TinyLlama 1.1B', type: 'local', cost: 0, speed: 9.8, quality: 5, size: '637MB', vram: '1GB' },
+        'qwen2.5:1.5b': { name: 'Qwen 2.5 1.5B', type: 'local', cost: 0, speed: 9.5, quality: 6.5, size: '1GB', vram: '1.5GB' },
+        'llama3.2:1b': { name: 'Llama 3.2 1B', type: 'local', cost: 0, speed: 9.8, quality: 6, size: '1.3GB', vram: '2GB' },
+        'smollm2:1.7b': { name: 'SmolLM 2 1.7B', type: 'local', cost: 0, speed: 9.5, quality: 6.5, size: '1.1GB', vram: '1.5GB' },
+        'deepseek-r1:1.5b': { name: 'DeepSeek R1 1.5B', type: 'local', cost: 0, speed: 9, quality: 7, size: '1.1GB', vram: '2GB' },
+
+        // === MEDIUM MODELS (3-4B) - Balanced performance ===
+        'llama3.2:3b': { name: 'Llama 3.2 3B', type: 'local', cost: 0, speed: 8, quality: 7.5, size: '2GB', vram: '3GB' },
+        'qwen2.5:3b': { name: 'Qwen 2.5 3B', type: 'local', cost: 0, speed: 8, quality: 7.5, size: '1.9GB', vram: '3GB' },
+        'gemma2:9b': { name: 'Gemma 2 9B', type: 'local', cost: 0, speed: 6, quality: 8.5, size: '5.4GB', vram: '8GB' },
+        'phi4:14b': { name: 'Phi-4 14B', type: 'local', cost: 0, speed: 5, quality: 9, size: '9.1GB', vram: '16GB' },
+        'qwen2.5:7b': { name: 'Qwen 2.5 7B', type: 'local', cost: 0, speed: 6.5, quality: 8.5, size: '4.7GB', vram: '8GB' },
+        'llama3.1:8b': { name: 'Llama 3.1 8B', type: 'local', cost: 0, speed: 6, quality: 8.5, size: '4.7GB', vram: '8GB' },
+        'mistral:7b': { name: 'Mistral 7B', type: 'local', cost: 0, speed: 6.5, quality: 8.5, size: '4.1GB', vram: '8GB' },
+        'deepseek-r1:7b': { name: 'DeepSeek R1 7B', type: 'local', cost: 0, speed: 6, quality: 8.5, size: '4.7GB', vram: '8GB' },
+
+        // === LARGE MODELS (14B+) - High quality, high resource ===
+        'qwen2.5:14b': { name: 'Qwen 2.5 14B', type: 'local', cost: 0, speed: 4, quality: 9, size: '9GB', vram: '16GB' },
+        'llama3.3:70b': { name: 'Llama 3.3 70B', type: 'local', cost: 0, speed: 2, quality: 9.5, size: '43GB', vram: '64GB' },
+        'deepseek-r1:14b': { name: 'DeepSeek R1 14B', type: 'local', cost: 0, speed: 4, quality: 9, size: '9GB', vram: '16GB' },
+        'gemma2:27b': { name: 'Gemma 2 27B', type: 'local', cost: 0, speed: 3, quality: 9, size: '17GB', vram: '32GB' },
+        'qwen2.5:32b': { name: 'Qwen 2.5 32B', type: 'local', cost: 0, speed: 3, quality: 9.5, size: '20GB', vram: '32GB' },
+        'phi4:14b': { name: 'Phi-4 14B', type: 'local', cost: 0, speed: 4, quality: 9, size: '9.1GB', vram: '16GB' },
       },
       cloud: {
         'gpt-4o': { name: 'GPT-4o', type: 'cloud', cost: 0.005, speed: 7, quality: 9.5 },
@@ -56,8 +80,8 @@ export class AIOrchestrator {
     })
 
     // Fallback chains
-    this.fallbackChains.set('cloud', ['gpt-4o', 'claude-3.5-sonnet', 'gemini-1.5-pro'])
-    this.fallbackChains.set('local', ['qwen3.5:2b', 'llama3.2:3b', 'phi3:mini'])
+    this.fallbackChains.set('cloud', ['gpt-4o', 'claude-3.5-sonnet', 'gemini-1.5-pro', 'deepseek-v3'])
+    this.fallbackChains.set('local', ['qwen3.5:2b', 'llama3.2:3b', 'qwen2.5:7b', 'phi3:mini', 'gemma2:2b'])
   }
 
   addRoutingRule(rule) {
